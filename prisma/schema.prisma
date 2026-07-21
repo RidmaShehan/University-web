@@ -1,0 +1,144 @@
+generator client {
+  provider   = "prisma-client-js"
+  engineType = "library"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id          String   @id @default(uuid())
+  email       String   @unique
+  password    String
+  role        String   @default("ADMIN")
+  permissions String   @default("{}")
+  name        String?  @default("Admin User")
+  avatar      String?  @default("https://i.pravatar.cc/150?u=admin")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Department {
+  id        String   @id @default(uuid())
+  name      String
+  slug      String   @unique
+  status    String   @default("ACTIVE") // ACTIVE, INACTIVE
+  programs  Program[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Program {
+  id                    String     @id @default(uuid())
+  title                 String
+  slug                  String     @unique
+  departmentId          String
+  department            Department @relation(fields: [departmentId], references: [id])
+  level                 String     // Undergraduate, Postgraduate, etc.
+  duration              String
+  durationUnit          String     @default("Months")
+  mode                  String
+  intake                String
+  summary               String
+  description           String?    // Program narrative full content
+  internalId            String?    // CSAI-MASTER, etc.
+  tuitionFee            String?    // 45,000, etc.
+  intakeDates           String?    // comma-separated intakes
+  scholarshipBadge      Boolean    @default(false)
+  primaryLanguage       String     @default("English (Academic)")
+  metaTitle             String?
+  metaDescription       String?
+  carouselImages        String?    // comma-separated filenames
+  facultyIds            String?    // comma-separated faculty IDs
+  location              String?
+  learningOutcomes      String?
+  careerPaths           String?
+  curriculum            String?
+  admissionRequirements String?
+  feesAndFunding        String?
+  applicationDeadlines  String?
+  status                String     @default("DRAFT") // PUBLISHED, DRAFT, ARCHIVED
+  createdAt             DateTime   @default(now())
+  updatedAt             DateTime   @updatedAt
+  inquiries             Inquiry[]
+}
+
+model Faculty {
+  id        String   @id @default(uuid())
+  name      String
+  role      String
+  avatar    String   // URL or filename
+  email     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Event {
+  id        String   @id @default(uuid())
+  title     String
+  slug      String   @unique
+  date      String
+  time      String
+  location  String
+  type      String
+  summary   String
+  status    String   @default("PUBLISHED") // PUBLISHED, DRAFT
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model News {
+  id        String   @id @default(uuid())
+  title     String
+  slug      String   @unique
+  category  String
+  summary   String
+  status    String   @default("PUBLISHED") // PUBLISHED, DRAFT
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Inquiry {
+  id        String   @id @default(uuid())
+  name      String
+  email     String?
+  programId String?
+  program   Program? @relation(fields: [programId], references: [id])
+  status    String   @default("NEW") // NEW, CONTACTED, APPLICATION_STARTED
+  advisor   String   @default("Unassigned")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Setting {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+model Translation {
+  id        String   @id @default(uuid())
+  locale    String   // e.g. "en", "es", "fr"
+  key       String   // e.g. "contact.hero_title"
+  value     String   // The translated string
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([locale, key])
+}
+
+model Media {
+  id          String   @id @default(uuid())
+  filename    String   @unique
+  url         String
+  size        String
+  dimensions  String   @default("1920 x 1080")
+  mimeType    String   @default("image/jpeg")
+  altText     String   @default("")
+  tags        String   @default("") // comma-separated values, e.g. "Campus,Exterior,Main"
+  uploadedBy  String   @default("Admin User")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
