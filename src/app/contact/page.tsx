@@ -41,10 +41,11 @@ const defaultIntlOffices = [
 
 export default async function ContactPage() {
   const settings = await prisma.setting.findMany();
-  const settingsMap = settings.reduce((acc: Record<string, string>, s) => {
+  const settingsMap = settings.reduce((acc: Record<string, string>, s: any) => {
     acc[s.key] = s.value;
     return acc;
   }, {} as Record<string, string>);
+
 
 
   const getSetting = (key: string, fallback: any) => {

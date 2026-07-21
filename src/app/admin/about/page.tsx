@@ -69,7 +69,7 @@ export default async function AdminAboutSettingsPage({
   const canUpdate = hasPermission(user, "settings", "update");
 
   const settings = await prisma.setting.findMany();
-  const settingsMap = settings.reduce((acc: Record<string, string>, setting) => {
+  const settingsMap = settings.reduce((acc: Record<string, string>, setting: any) => {
     acc[setting.key] = setting.value;
     return acc;
   }, {} as Record<string, string>);

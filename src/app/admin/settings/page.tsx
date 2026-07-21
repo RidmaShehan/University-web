@@ -65,10 +65,11 @@ export default async function AdminSettingsPage({
   const settings = await prisma.setting.findMany();
   
   // Convert array to a key-value map for easy access
-  const settingsMap = settings.reduce((acc: Record<string, string>, setting) => {
+  const settingsMap = settings.reduce((acc: Record<string, string>, setting: any) => {
     acc[setting.key] = setting.value;
     return acc;
   }, {} as Record<string, string>);
+
 
 
   // Fallback to default values if not set in DB

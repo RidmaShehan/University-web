@@ -37,7 +37,7 @@ export const metadata: Metadata = {
 const fetchSettingsMap = unstable_cache(
   async () => {
     const settings = await prisma.setting.findMany();
-    return settings.reduce((acc, s) => {
+    return settings.reduce((acc: Record<string, string>, s: any) => {
       acc[s.key] = s.value;
       return acc;
     }, {} as Record<string, string>);
@@ -52,7 +52,7 @@ const fetchTranslationsMap = cache(async (locale: string) => {
       const translations = await prisma.translation.findMany({
         where: { locale }
       });
-      return translations.reduce((acc, t) => {
+      return translations.reduce((acc: Record<string, string>, t: any) => {
         acc[t.key] = t.value;
         return acc;
       }, {} as Record<string, string>);
@@ -61,6 +61,7 @@ const fetchTranslationsMap = cache(async (locale: string) => {
     { revalidate: 3600, tags: ["translations"] }
   )();
 });
+
 
 async function getSettings() {
   const cookieStore = await cookies();
