@@ -17,10 +17,11 @@ export default async function ProgramDetailPage({ params }: { params: { slug: st
   }
 
   const settings = await prisma.setting.findMany();
-  const settingsMap = settings.reduce((acc, s) => {
+  const settingsMap = settings.reduce((acc: Record<string, string>, s) => {
     acc[s.key] = s.value;
     return acc;
   }, {} as Record<string, string>);
+
   const currencyCode = settingsMap["currency_code"] || "LKR";
 
   const formatPrice = (val: string | number) => {
