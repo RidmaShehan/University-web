@@ -1,8 +1,20 @@
 import { PrismaClient } from "@prisma/client";
-import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 
-const dbUrl = process.env.DATABASE_URL || "file:./dev.db";
-const adapter = new PrismaBetterSqlite3({ url: dbUrl.replace("file:", "") });
+const dbUrl = process.env.POSTGRES_PRISMA_URL || process.env.DATABASE_URL || "file:./dev.db";
+
+let prismaClientOptions: any = {
+  log: ["query"],
+};
+
+// Only use SQLite adapter when the database URL points to a file database
+if (dbUrl.startsWith("file:")) {
+  try {
+    const { PrismaBetterSqlite3 } = require("@prisma/adapter-better-sqlite3");
+    prismaClientOptions.adapter = new PrismaBetterSqlite3({ url: dbUrl.replace("file:", "") });
+  } catch (error) {
+    console.error("Failed to load SQLite adapter:", error);
+  }
+}
 
 // Force delete cached global instance to pick up new schema models
 delete (global as any).prisma;
@@ -10,12 +22,6 @@ delete (global as any).prisma;
 const globalForPrisma = global as unknown as { prisma: PrismaClient };
 
 export const prisma =
-  globalForPrisma.prisma ||
-  new PrismaClient({
-    adapter,
-    log: ["query"],
-  });
+  globalForPrisma.prisma || new PrismaClient(prismaClientOptions);
 
 if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
-
-// Refreshed: 2026-07-08T14:27:00Z
