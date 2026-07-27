@@ -6,8 +6,9 @@ let prismaClientOptions: any = {
   log: ["query"],
 };
 
-// Only use SQLite adapter when the database URL points to a file database
-if (dbUrl.startsWith("file:")) {
+// Only use SQLite adapter when the database URL points to a file database and not running on Vercel
+const isVercel = process.env.VERCEL === "1";
+if (dbUrl.startsWith("file:") && !isVercel) {
   try {
     const { PrismaBetterSqlite3 } = require("@prisma/adapter-better-sqlite3");
     prismaClientOptions.adapter = new PrismaBetterSqlite3({ url: dbUrl.replace("file:", "") });
